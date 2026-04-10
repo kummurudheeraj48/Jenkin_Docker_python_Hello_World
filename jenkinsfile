@@ -1,0 +1,38 @@
+pipeline {
+    agent any
+
+    environment {
+        // Defining the Docker image name
+        DOCKER_IMAGE = 'hello-world-python:latest'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                // Pulling the specific repository and branch
+                git branch: 'main', url: 'https://github.com/kummurudheeraj48/Jenkin_Docker_python_Hello_World.git'
+            }
+        }
+
+        stage('Docker Build') {
+            steps {
+                script {
+                    // Check if Dockerfile exists before building
+                    if (fileExists('Dockerfile')) {
+                        echo "Dockerfile found. Starting build..."
+                        sh "docker build -t ${DOCKER_IMAGE} ."
+                    } else {
+                        error "Dockerfile not found in the workspace.please create one for your python application or  repository root!"
+                    }
+                }
+            }
+        }
+
+        stage('Verify') {
+            steps {
+                // Verify the image was created
+                sh "docker images | grep hello-world-python"
+            }
+        }
+    }
+}
